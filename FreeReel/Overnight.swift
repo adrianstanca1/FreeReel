@@ -269,9 +269,15 @@ enum OvernightEngine {
     }
 
     /// Best-effort plain-text excerpt of a public URL (monitor agents).
+    /// Bounded: 15s timeout, rejects >512KB bodies (typical news pages are <200KB).
     static func fetchExcerpt(urlString: String, limit: Int = 3000) async -> String {
-        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespaces)),
-              let (data, _) = try? await URLSession.shared.data(from: url) else { return "" }
+        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespaces)) else { return "" }
+        var req = URLRequest(url: url)
+        req.timeoutInterval = 15
+        req.setValue("Mozilla/5.0 (compatible; FreeReelMonitor/1.0)", forHTTPHeaderField: "User-Agent")
+        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              let http = resp as? HTTPURLResponse, http.statusCode == 200,
+              data.count <= 512 * 1024 else { return "" }
         let html = String(decoding: data, as: UTF8.self)
         let text = html.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
             .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
@@ -306,14 +312,24 @@ enum OvernightBackground {
         BGTaskScheduler.shared.register(forTaskID: taskID, using: nil) { task in
             guard let task = task as? BGProcessingTask else { task.setTaskCompleted(success: false); return }
             schedule()
+            // expirationHandler runs on a different queue than the Task below;
+            // guard the Bool with a lock so setTaskCompleted fires exactly once.
+            let lock = NSLock()
             var finished = false
+            func completeOnce(_ success: Bool) {
+                lock.lock(); defer { lock.unlock() }
+                guard !finished else { return }
+                finished = true
+                task.setTaskCompleted(success: success)
+            }
             let work = Task { @MainActor in
                 let overnight = OvernightStore(), store = Store()
                 await OvernightEngine.processDue(store: store, overnight: overnight)
-                if !finished { finished = true; task.setTaskCompleted(success: true) }
+                completeOnce(true)
             }
             task.expirationHandler = {
-                if !finished { finished = true; work.cancel(); task.setTaskCompleted(success: false) }
+                work.cancel()
+                completeOnce(false)
             }
         }
     }
