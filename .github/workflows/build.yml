@@ -1,29 +1,176 @@
-name: Build FreeReel (iOS, unsigned compile-check)
+name: Build FreeReel (iOS)
 
-# Free cloud compile on GitHub's macOS runners — same purpose as Xcode
-# Cloud (catch Swift compile errors), no Apple Developer account needed
-# because signing is disabled. For signed/TestFlight builds use Xcode
-# Cloud with an App Store Connect app record (see README).
+# Two modes:
+# 1. Unsigned compile-check (default, no secrets) — runs on every push/PR.
+# 2. Signed archive + export for TestFlight (manual dispatch or tag) —
+#    requires Apple Developer account, certs, and provisioning profile
+#    stored as GitHub secrets. See "Needed secrets" below.
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      build_mode:
+        type: choice
+        description: "Which build to run"
+        options: [unsigned, signed]
+        default: unsigned
+      upload_testflight:
+        type: boolean
+        description: "Upload to TestFlight (signed mode only)"
+        default: false
+
+# ===== Needed secrets for SIGNED + TestFlight mode =====
+# APP_STORE_CONNECT_API_KEY_ID      – App Store Connect API Key ID
+# APP_STORE_CONNECT_API_ISSUER_ID   – App Store Connect API Issuer ID
+# APP_STORE_CONNECT_API_KEY_BASE64  – Base64-encoded .p8 private key
+# DEVELOPMENT_TEAM                  – 10-char Team ID (e.g. ABCDE12345)
+# MATCH_GIT_URL                     – Git URL for match repo (certs/profiles)
+# MATCH_PASSWORD                    – Passphrase for match repo
+# MATCH_GIT_BRANCH                  – Branch in match repo (default: main)
+# FASTLANE_USER                     – Apple ID email (for older auth)
+# FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD – app-specific password
+
+env:
+  XCODE_SCHEME: FreeReel
+  XCODE_PROJECT: FreeReel.xcodeproj
+  BUNDLE_ID: com.freereel.app
+  IOS_DEPLOYMENT_TARGET: "17.0"
 
 jobs:
   build:
     runs-on: macos-14
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # needed for fastlane match / git tags
+
       - name: Show toolchain
         run: |
           xcodebuild -version
           swiftc --version
-          xcodebuild -list -project FreeReel.xcodeproj
-      - name: Build for iOS Simulator (no signing)
+          xcodebuild -list -project ${{ env.XCODE_PROJECT }}
+
+      - name: Select build mode
+        id: mode
+        run: |
+          MODE="${{ github.event.inputs.build_mode || 'unsigned' }}"
+          echo "mode=$MODE" >> $GITHUB_OUTPUT
+
+      # -------- UNSIGNED: fast simulator compile check --------
+      - name: Build unsigned (simulator)
+        if: steps.mode.outputs.mode == 'unsigned'
         run: |
           xcodebuild build \
-            -project FreeReel.xcodeproj \
-            -scheme FreeReel \
+            -project ${{ env.XCODE_PROJECT }} \
+            -scheme ${{ env.XCODE_SCHEME }} \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO
+
+      # -------- SIGNED: device archive + export .ipa --------
+      - name: Install fastlane & match (signed mode)
+        if: steps.mode.outputs.mode == 'signed'
+        run: |
+          sudo gem install fastlane -N --no-document
+          fastlane --version
+
+      - name: Decode match repo & import certs (signed mode)
+        if: steps.mode.outputs.mode == 'signed'
+        env:
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_BRANCH: ${{ secrets.MATCH_GIT_BRANCH || 'main' }}
+          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MATCH_GIT_URL" ] || [ -z "$MATCH_PASSWORD" ] || [ -z "$DEVELOPMENT_TEAM" ]; then
+            echo "::error::Missing MATCH_GIT_URL, MATCH_PASSWORD, or DEVELOPMENT_TEAM secret"
+            exit 1
+          fi
+          fastlane match appstore \
+            --git_url "$MATCH_GIT_URL" \
+            --git_branch "$MATCH_GIT_BRANCH" \
+            --readonly \
+            --team_id "$DEVELOPMENT_TEAM" \
+            --force_for_new_devices false
+
+      - name: Archive & export IPA (signed mode)
+        if: steps.mode.outputs.mode == 'signed'
+        env:
+          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEVELOPMENT_TEAM" ]; then
+            echo "::error::Missing DEVELOPMENT_TEAM secret"
+            exit 1
+          fi
+          # Update build number in Info.plist (CFBundleVersion)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" FreeReel/Info.plist
+          # Archive
+          xcodebuild archive \
+            -project ${{ env.XCODE_PROJECT }} \
+            -scheme ${{ env.XCODE_SCHEME }} \
+            -archivePath build/FreeReel.xcarchive \
+            -destination 'generic/platform=iOS' \
+            DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
+            CODE_SIGN_STYLE=Manual \
+            PROVISIONING_PROFILE_SPECIFIER="match AppStore ${{ env.BUNDLE_ID }}"
+          # Export .ipa
+          cat > /tmp/ExportOptions.plist <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store</string>
+            <key>teamID</key><string>${DEVELOPMENT_TEAM}</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_ID}</key><string>match AppStore ${BUNDLE_ID}</string>
+            </dict>
+            <key>stripSwiftSymbols</key><true/>
+            <key>compileBitcode</key><false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath build/FreeReel.xcarchive \
+            -exportPath build/ipa \
+            -exportOptionsPlist /tmp/ExportOptions.plist
+
+      - name: Upload IPA as artifact (signed mode)
+        if: steps.mode.outputs.mode == 'signed'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreeReel-ipa
+          path: build/ipa/*.ipa
+          retention-days: 30
+
+      # -------- Optional TestFlight upload --------
+      - name: Upload to TestFlight (signed mode + flag)
+        if: steps.mode.outputs.mode == 'signed' && github.event.inputs.upload_testflight == 'true'
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APP_STORE_CONNECT_API_KEY_ID" ] || [ -z "$APP_STORE_CONNECT_API_ISSUER_ID" ] || [ -z "$APP_STORE_CONNECT_API_KEY_BASE64" ]; then
+            echo "::error::Missing App Store Connect API key secrets"
+            exit 1
+          fi
+          # Write key to file
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$APP_STORE_CONNECT_API_KEY_BASE64" | base64 -d > ~/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8
+          # Upload via altool (built into Xcode)
+          xcrun altool --upload-app \
+            -f build/ipa/FreeReel.ipa \
+            -t ios \
+            --apiKey "$APP_STORE_CONNECT_API_KEY_ID" \
+            --apiIssuer "$APP_STORE_CONNECT_API_ISSUER_ID" \
+            --apiKeyPath ~/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8 \
+            --output-format xml
