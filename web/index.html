@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeReel Web — Overnight planner &amp; AI Agents</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0e14; --card:#151a24; --line:#263046; --text:#e8ecf3; --mut:#9fb0c8; --acc:#7c6cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:20px 16px 4px; max-width:860px; margin:0 auto; }
+  h1 { font-size:22px; margin:0 0 6px; } h2 { font-size:17px; margin:0 0 10px; }
+  p.sub { color:var(--mut); margin:0 0 8px; font-size:14px; line-height:1.5; }
+  main { max-width:860px; margin:0 auto; padding:8px 16px 40px; display:grid; gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  label { display:block; font-size:13px; color:var(--mut); margin:10px 0 4px; }
+  input, select, textarea { width:100%; background:#0e1320; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-size:14px; }
+  textarea { min-height:74px; resize:vertical; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:560px){ .row{grid-template-columns:1fr;} }
+  button { background:var(--acc); color:#fff; border:0; border-radius:10px; padding:10px 14px; font-size:14px; cursor:pointer; margin-top:12px; }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
+  button.danger { background:transparent; border:1px solid #5b2b3a; color:#ff9db0; }
+  .item { border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; background:#101623; }
+  .item .top { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+  .title { font-weight:700; } .meta { color:var(--mut); font-size:12.5px; margin-top:3px; line-height:1.5; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .actions button { margin-top:0; padding:7px 11px; font-size:13px; }
+  details { margin-top:8px; } summary { cursor:pointer; color:var(--mut); font-size:13px; }
+  pre { white-space:pre-wrap; background:#0b0f18; border:1px solid var(--line); border-radius:10px; padding:10px; font-size:12.5px; max-height:320px; overflow:auto; }
+  .empty { color:var(--mut); font-size:14px; }
+  .check { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:14px; color:var(--text); }
+  .check input { width:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FreeReel Web — Overnight planner</h1>
+  <p class="sub">Browser companion to the free iOS app: drop tonight's topics/voiceovers and set up background
+  AI Agents here; the iPhone app does the research, scripting, voice, rendering and real agent runs
+  (free-model chain, on-device). Everything here saves locally in your browser — export JSON to keep a copy.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>🌙 Tonight's videos</h2>
+    <div class="row">
+      <div><label>Input</label>
+        <select id="jobKind"><option value="Topic">Topic</option><option value="Voiceover text">Voiceover text</option></select></div>
+      <div><label>Run at</label><input id="jobWhen" type="datetime-local"></div>
+    </div>
+    <label id="jobSourceLabel">Topic (or voiceover, one line per scene)</label>
+    <textarea id="jobSource" placeholder="e.g. Why the AI bubble popped in 2026"></textarea>
+    <div class="row">
+      <div><label>Style</label><select id="jobStyle"></select></div>
+      <div><label>Format</label>
+        <select id="jobFormat">
+          <option>16:9 · 1080p</option><option>16:9 · 4K</option><option>9:16 · 1080p</option><option>9:16 · 4K</option>
+        </select></div>
+    </div>
+    <label>Scenes (topic mode)</label>
+    <input id="jobScenes" type="number" min="4" max="30" value="8">
+    <button id="addJob">Queue for tonight</button>
+    <div id="jobList"></div>
+  </section>
+
+  <section class="card">
+    <h2>🤖 AI Agents — background workflows</h2>
+    <div class="row">
+      <div><label>Type</label><select id="agKind"></select></div>
+      <div><label>Schedule</label>
+        <select id="agSchedule"><option>Daily</option><option>Every 12 hours</option><option>Every 6 hours</option><option>Weekly</option><option>Manual only</option></select></div>
+    </div>
+    <label>Name</label><input id="agName" placeholder="Morning lead scout">
+    <label>Instructions</label><textarea id="agInstructions" placeholder="What should this agent do each run?"></textarea>
+    <label>Target (criteria / recipient / URL to watch / repo area)</label><input id="agTarget">
+    <label class="check"><input id="agEnabled" type="checkbox" checked> Enabled</label>
+    <button id="addAgent">Add agent</button>
+    <div id="agentList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Export</h2>
+    <p class="sub">Download tonight's queue + agent definitions as JSON (same concepts the iOS app stores in <code>overnight.json</code>).</p>
+    <button class="ghost" id="exportBtn">Download freereel-web.json</button>
+  </section>
+</main>
+<script>
+(function(){
+  "use strict";
+  var STYLES = ["Money Explainer","News Rebuild","Painted Map History","Dry History Show","Painted Period Scenes","Cartoon History","Cutout Storyteller","Sticker Lore","Crush What-Ifs","2D Stickman","Textbook Empire","Hand-Drawn Lore","Game Guide Cards","Glowing Line Essay","Flat Vector Science","Hero Showdown","War Room Maps","Ink Wash","Horror Rules Tape","Woodcut Essay","Deco Crime","Watercolor Journal","Board / Graph Explainer","Pictogram Recap","Stickman Cinema","Stickman Stories","Block World Short","Storybook Short","Avatar World Short"];
+  var KINDS = ["Lead Research","Email Drafts","News Monitor","Price Monitor","Code Update Stager"];
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function load(key, fallback){ try { var v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : fallback; } catch(e){ return fallback; } }
+  function save(key, v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch(e){} }
+  function uid(){ return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+  var jobs = load("freereelWebJobs", []);
+  var agents = load("freereelWebAgents", []);
+
+  STYLES.forEach(function(s){ var o=document.createElement("option"); o.textContent=s; $("jobStyle").appendChild(o); });
+  KINDS.forEach(function(k){ var o=document.createElement("option"); o.textContent=k; $("agKind").appendChild(o); });
+  (function(){ var d=new Date(); d.setHours(23,0,0,0); if(d<=new Date()) d.setDate(d.getDate()+1);
+    $("jobWhen").value = d.toISOString().slice(0,16); })();
+  $("jobKind").addEventListener("change", function(){
+    $("jobSourceLabel").textContent = $("jobKind").value === "Topic" ? "Topic" : "Voiceover — one line per scene";
+    $("jobSource").placeholder = $("jobKind").value === "Topic" ? "e.g. Why the AI bubble popped in 2026" : "Line one\nLine two\nLine three";
+  });
+
+  function renderJobs(){
+    var el = $("jobList"); el.innerHTML = "";
+    if(!jobs.length){ el.innerHTML = '<p class="empty">Nothing queued. Add a topic or voiceover above — then sleep, review in the morning (in the iOS app).</p>'; return; }
+    jobs.forEach(function(j){
+      var div = document.createElement("div"); div.className = "item";
+      div.innerHTML = '<div class="top"><span class="title"></span><span class="meta"></span></div>' +
+        '<div class="meta"></div><div class="actions"><button class="ghost" data-act="done"></button><button class="danger" data-act="del">Delete</button></div>';
+      div.querySelector(".title").textContent = j.source.split("\n")[0].slice(0,80);
+      div.querySelector(".top .meta").textContent = j.status;
+      div.querySelectorAll(".meta")[1].textContent = j.kind + " · " + j.style + " · " + j.format + " · run " + (j.runAt || "tonight");
+      var doneBtn = div.querySelector('[data-act="done"]'); doneBtn.textContent = j.status === "done" ? "Requeue" : "Mark done";
+      doneBtn.addEventListener("click", function(){ j.status = j.status === "done" ? "queued" : "done"; save("freereelWebJobs", jobs); renderJobs(); });
+      div.querySelector('[data-act="del"]').addEventListener("click", function(){ jobs = jobs.filter(function(x){ return x.id !== j.id; }); save("freereelWebJobs", jobs); renderJobs(); });
+      el.appendChild(div);
+    });
+  }
+
+  function templateRun(a){
+    var now = new Date().toLocaleString();
+    var head = { "Lead Research":"LEAD SHEET DRAFT","Email Drafts":"EMAIL DRAFT — review before sending (nothing sent automatically)","News Monitor":"NEWS SNAPSHOT","Price Monitor":"PRICE SNAPSHOT","Code Update Stager":"STAGED PROPOSAL — review before applying; nothing was changed" }[a.kind] || "RUN";
+    return head + " — " + a.name + " (" + now + ")\n\nTarget: " + (a.target || "(none)") + "\nBrief: " + a.instructions +
+      "\n\n[Browser preview: the iOS app runs this through your free model chain (cloud key → LAN Ollama → offline writer) and saves the real artifact. This template run only proves scheduling/output shape.]";
+  }
+
+  function renderAgents(){
+    var el = $("agentList"); el.innerHTML = "";
+    if(!agents.length){ el.innerHTML = '<p class="empty">No agents yet. Create one above — lead research, email drafts, news/price monitoring, or staged code updates.</p>'; return; }
+    agents.forEach(function(a){
+      var div = document.createElement("div"); div.className = "item";
+      div.innerHTML = '<div class="top"><span class="title"></span><span class="meta"></span></div>' +
+        '<div class="meta"></div><div class="meta brief"></div>' +
+        '<div class="actions"><button data-act="run">Run now (preview)</button><button class="ghost" data-act="tog"></button><button class="danger" data-act="del">Delete</button></div>' +
+        '<details><summary>Saved runs (' + a.runs.length + ')</summary></details>';
+      div.querySelector(".title").textContent = a.name;
+      div.querySelector(".top .meta").textContent = a.enabled ? a.schedule : "off";
+      div.querySelectorAll(".meta")[1].textContent = a.kind + (a.target ? " · " + a.target : "");
+      div.querySelector(".brief").textContent = a.instructions;
+      var det = div.querySelector("details");
+      a.runs.forEach(function(r){ var p=document.createElement("pre"); p.textContent=r; det.appendChild(p); });
+      div.querySelector('[data-act="tog"]').textContent = a.enabled ? "Disable" : "Enable";
+      div.querySelector('[data-act="run"]').addEventListener("click", function(){ a.runs.unshift(templateRun(a)); save("freereelWebAgents", agents); renderAgents(); });
+      div.querySelector('[data-act="tog"]').addEventListener("click", function(){ a.enabled=!a.enabled; save("freereelWebAgents", agents); renderAgents(); });
+      div.querySelector('[data-act="del"]').addEventListener("click", function(){ agents = agents.filter(function(x){ return x.id !== a.id; }); save("freereelWebAgents", agents); renderAgents(); });
+      el.appendChild(div);
+    });
+  }
+
+  $("addJob").addEventListener("click", function(){
+    var src = $("jobSource").value.trim(); if(!src) { $("jobSource").focus(); return; }
+    jobs.unshift({ id:uid(), kind:$("jobKind").value, source:src, style:$("jobStyle").value, format:$("jobFormat").value,
+      scenes: Math.max(4, Math.min(30, parseInt($("jobScenes").value||"8",10))), runAt:$("jobWhen").value, status:"queued" });
+    save("freereelWebJobs", jobs); $("jobSource").value=""; renderJobs();
+  });
+
+  $("addAgent").addEventListener("click", function(){
+    var ins = $("agInstructions").value.trim(); if(!ins) { $("agInstructions").focus(); return; }
+    agents.unshift({ id:uid(), kind:$("agKind").value, name:$("agName").value.trim() || $("agKind").value,
+      instructions:ins, target:$("agTarget").value.trim(), schedule:$("agSchedule").value, enabled:$("agEnabled").checked, runs:[] });
+    save("freereelWebAgents", agents); $("agName").value=""; $("agInstructions").value=""; $("agTarget").value=""; renderAgents();
+  });
+
+  $("exportBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify({ jobs:jobs, agents:agents }, null, 2)], { type:"application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "freereel-web.json"; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  renderJobs(); renderAgents();
+})();
+</script>
+</body>
+</html>

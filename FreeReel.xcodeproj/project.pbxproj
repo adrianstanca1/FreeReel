@@ -1,0 +1,80 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2DFDB742EBD5A3359BA9266F /* FreeReelApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209499C3C0F56612BE3EA1EB /* FreeReelApp.swift */; };
+		B6977B13AE8B58A56856F3AC /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 005143A54867641CBDB33EE0 /* Models.swift */; };
+		2DF9FF795220AEE0323BF8F7 /* Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018C7BDA95778EB7BD2BBC85 /* Providers.swift */; };
+		6D5D812CE9CC2F5C3D79EF2E /* Pipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E22FF86D7499E84422A4837 /* Pipeline.swift */; };
+		C9ED0DD72E27A64342610F0A /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ED6EA3C034A5D435152EF58 /* Views.swift */; };
+		P1A0D0000000000000000001 /* Production.swift in Sources */ = {isa = PBXBuildFile; fileRef = P1A0D0000000000000000002 /* Production.swift */; };
+		P1A0D0000000000000000003 /* VoiceStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = P1A0D0000000000000000004 /* VoiceStudio.swift */; };
+		P1A0D0000000000000000005 /* StyleRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = P1A0D0000000000000000006 /* StyleRenderer.swift */; };
+		P1A0D0000000000000000007 /* EditorViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = P1A0D0000000000000000008 /* EditorViews.swift */; };
+		P1A0D000000000000000000C /* Overnight.swift in Sources */ = {isa = PBXBuildFile; fileRef = P1A0D000000000000000000D /* Overnight.swift */; };
+		P1A0D000000000000000000E /* OvernightViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = P1A0D000000000000000000F /* OvernightViews.swift */; };
+		P1A0D0000000000000000009 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = P1A0D000000000000000000A /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		209499C3C0F56612BE3EA1EB /* FreeReelApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeReelApp.swift; sourceTree = "<group>"; };
+		005143A54867641CBDB33EE0 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		018C7BDA95778EB7BD2BBC85 /* Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Providers.swift; sourceTree = "<group>"; };
+		5E22FF86D7499E84422A4837 /* Pipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pipeline.swift; sourceTree = "<group>"; };
+		4ED6EA3C034A5D435152EF58 /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+		P1A0D0000000000000000002 /* Production.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Production.swift; sourceTree = "<group>"; };
+		P1A0D0000000000000000004 /* VoiceStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceStudio.swift; sourceTree = "<group>"; };
+		P1A0D0000000000000000006 /* StyleRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyleRenderer.swift; sourceTree = "<group>"; };
+		P1A0D0000000000000000008 /* EditorViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorViews.swift; sourceTree = "<group>"; };
+		P1A0D000000000000000000D /* Overnight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overnight.swift; sourceTree = "<group>"; };
+		P1A0D000000000000000000F /* OvernightViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OvernightViews.swift; sourceTree = "<group>"; };
+		P1A0D000000000000000000B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		P1A0D000000000000000000A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D6E4A9B6646C62FC48BAA6DD /* FreeReel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FreeReel.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0666F0ACDEED38D4CD9084AD /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D692BC40D83423D24D3A3758 = {isa = PBXGroup; children = (5343B21AD303BF1799629894 /* Products */, 1D8D5E912302108B5E88C3E7 /* FreeReel */, ); sourceTree = "<group>"; };
+		5343B21AD303BF1799629894 /* Products */ = {isa = PBXGroup; children = (D6E4A9B6646C62FC48BAA6DD /* FreeReel.app */, ); name = Products; sourceTree = "<group>"; };
+		1D8D5E912302108B5E88C3E7 /* FreeReel */ = {isa = PBXGroup; children = (209499C3C0F56612BE3EA1EB /* FreeReelApp.swift */, 005143A54867641CBDB33EE0 /* Models.swift */, 018C7BDA95778EB7BD2BBC85 /* Providers.swift */, 5E22FF86D7499E84422A4837 /* Pipeline.swift */, 4ED6EA3C034A5D435152EF58 /* Views.swift */, P1A0D0000000000000000002 /* Production.swift */, P1A0D0000000000000000004 /* VoiceStudio.swift */, P1A0D0000000000000000006 /* StyleRenderer.swift */, P1A0D0000000000000000008 /* EditorViews.swift */, P1A0D000000000000000000D /* Overnight.swift */, P1A0D000000000000000000F /* OvernightViews.swift */, P1A0D000000000000000000B /* Info.plist */, P1A0D000000000000000000A /* Assets.xcassets */, ); path = FreeReel; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		058DE92451763E137316DF3A /* FreeReel */ = {isa = PBXNativeTarget; buildConfigurationList = D91AF6958918AF87D6A057C1; buildPhases = (1952A01898073D1E561B9B4F /* Sources */, 0666F0ACDEED38D4CD9084AD /* Frameworks */, 00639C71BA1DBDE84DB84B3E /* Resources */, ); buildRules = (); dependencies = (); name = FreeReel; productName = FreeReel; productReference = D6E4A9B6646C62FC48BAA6DD /* FreeReel.app */; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4DC844ABCCFC0D132D087C1C /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1500; LastUpgradeCheck = 1500; TargetAttributes = {058DE92451763E137316DF3A = {CreatedOnToolsVersion = 15.0; }; }; }; buildConfigurationList = 351325A660B25474456AF5C9; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = D692BC40D83423D24D3A3758; productRefGroup = 5343B21AD303BF1799629894 /* Products */; projectDirPath = ""; projectRoot = ""; targets = (058DE92451763E137316DF3A /* FreeReel */, ); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00639C71BA1DBDE84DB84B3E /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (P1A0D0000000000000000009 /* Assets.xcassets in Resources */, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1952A01898073D1E561B9B4F /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (2DFDB742EBD5A3359BA9266F /* FreeReelApp.swift in Sources */, B6977B13AE8B58A56856F3AC /* Models.swift in Sources */, 2DF9FF795220AEE0323BF8F7 /* Providers.swift in Sources */, 6D5D812CE9CC2F5C3D79EF2E /* Pipeline.swift in Sources */, C9ED0DD72E27A64342610F0A /* Views.swift in Sources */, P1A0D0000000000000000001 /* Production.swift in Sources */, P1A0D0000000000000000003 /* VoiceStudio.swift in Sources */, P1A0D0000000000000000005 /* StyleRenderer.swift in Sources */, P1A0D0000000000000000007 /* EditorViews.swift in Sources */, P1A0D000000000000000000C /* Overnight.swift in Sources */, P1A0D000000000000000000E /* OvernightViews.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		981A7673EDCC40225DDFC7BF /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = FreeReel/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.freereel.app; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; DEBUG_INFORMATION_FORMAT = dwarf; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+		30F33F93A3C7974A1B5FCB33 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = FreeReel/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.freereel.app; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_OPTIMIZATION_LEVEL = "-O"; }; name = Release; };
+		4ED3C4B22349DD5A28B27128 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0;}; name = Debug; };
+		293A5B816A2FADE15A3C7B02 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0;}; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D91AF6958918AF87D6A057C1 /* Build configuration list for PBXNativeTarget "FreeReel" */ = {isa = XCConfigurationList; buildConfigurations = (981A7673EDCC40225DDFC7BF /* Debug */, 30F33F93A3C7974A1B5FCB33 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		351325A660B25474456AF5C9 /* Build configuration list for PBXProject "FreeReel" */ = {isa = XCConfigurationList; buildConfigurations = (4ED3C4B22349DD5A28B27128 /* Debug */, 293A5B816A2FADE15A3C7B02 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 4DC844ABCCFC0D132D087C1C /* Project object */;
+}

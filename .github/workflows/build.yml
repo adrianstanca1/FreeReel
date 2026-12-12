@@ -1,0 +1,29 @@
+name: Build FreeReel (iOS, unsigned compile-check)
+
+# Free cloud compile on GitHub's macOS runners — same purpose as Xcode
+# Cloud (catch Swift compile errors), no Apple Developer account needed
+# because signing is disabled. For signed/TestFlight builds use Xcode
+# Cloud with an App Store Connect app record (see README).
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swiftc --version
+          xcodebuild -list -project FreeReel.xcodeproj
+      - name: Build for iOS Simulator (no signing)
+        run: |
+          xcodebuild build \
+            -project FreeReel.xcodeproj \
+            -scheme FreeReel \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
