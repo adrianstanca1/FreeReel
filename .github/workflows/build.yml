@@ -7,8 +7,23 @@ name: Build FreeReel (iOS)
 #    stored as GitHub secrets. See "Needed secrets" below.
 
 on:
+  # Only compile when code that affects the build changes — docs/workflow-only
+  # pushes must not burn macOS minutes (10x rate). Pages deploys separately.
   push:
+    paths:
+      - "FreeReel/**"
+      - "FreeReel.xcodeproj/**"
+      - ".github/workflows/build.yml"
   pull_request:
+    paths:
+      - "FreeReel/**"
+      - "FreeReel.xcodeproj/**"
+      - ".github/workflows/build.yml"
+
+# Cancel superseded runs so queued builds don't pile up minutes.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
   workflow_dispatch:
     inputs:
       build_mode:
